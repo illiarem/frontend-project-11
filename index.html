@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSS агрегатор</title>
+  </head>
+  <body class="flex flex-col min-h-screen">
+    <main class="flex-grow">
+      <section class="bg-gray-900 text-white p-12">
+        <div class="max-w-3xl mx-auto">
+          <h1 class="text-5xl font-light mb-2">
+            RSS агрегатор
+          </h1>
+          <p class="text-xl font-light mb-6">
+            Начните читать RSS сегодня! Это легко, это красиво.
+          </p>
+          <form action="" class="rss-form flex flex-col sm:flex-row gap-2">
+            <input type="text" id="url-input" autofocus required name="url" aria-label="url" class="flex-grow rounded-md border-0 px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500" placeholder="Ссылка RSS" autocomplete="off">
+            
+            <button type="submit" aria-label="add" class="rounded-md bg-blue-600 px-8 py-3 font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              Добавить
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
