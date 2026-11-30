@@ -15,5 +15,9 @@
     "oxlint": "^1.95.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.3.6"
+  },
+  "dependencies": {
+    "valtio": "^2.3.2",
+    "yup": "^1.7.1"
   }
 }
