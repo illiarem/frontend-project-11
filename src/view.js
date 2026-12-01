@@ -1,6 +1,6 @@
 import { subscribe, snapshot } from 'valtio/vanilla'
 
-export default (state, elements) => {
+export default (state, elements, i18nextInst) => {
   subscribe(state, render)
   const { input, feedback } = elements
 
@@ -13,7 +13,7 @@ export default (state, elements) => {
       input.classList.add('border-red-500')
       feedback.classList.add('text-red-500')
       feedback.classList.remove('text-green-500')
-      feedback.textContent = form.error
+      feedback.textContent = i18nextInst.t(form.error)
     } else {
       input.classList.add('border-transparent')
       input.classList.remove('border-red-500')

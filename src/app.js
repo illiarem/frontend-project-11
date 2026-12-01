@@ -1,14 +1,16 @@
 import * as yup from 'yup'
 import { proxy } from 'valtio/vanilla'
 import initView from './view.js'
+import i18next from 'i18next'
+import resources from './locales/index.js'
 
 yup.setLocale({
   mixed: {
-    required: 'Не должно быть пустым',
-    notOneOf: 'RSS уже существует'
+    required: 'errors.required',
+    notOneOf: 'errors.notOneOf'
   },
   string: {
-    url: 'Ссылка должна быть валидным URL'
+    url: 'errors.invalidUrl'
   }
 })
 
@@ -34,20 +36,25 @@ export default () => {
   const form = document.querySelector('.rss-form')
   const elements = { input, feedback, form }
 
-  initView(state, elements)
+  const i18nextInstance = i18next.createInstance()
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault()
-    const url = new FormData(e.target).get('url')
-
-    validateURL(url).then(validUrl => {
-      state.form.urls.push(validUrl)
-      state.form.error = null
-      state.form.valid = true
-    }).catch(error => {
-      state.form.error = error.message
-      state.form.valid = false
-    })   
+  return i18nextInstance.init({ lng: 'ru', resources }).then(() => {
     
+    initView(state, elements, i18nextInstance)
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const url = new FormData(e.target).get('url')
+
+      validateURL(url).then(validUrl => {
+        state.form.urls.push(validUrl)
+        state.form.error = null
+        state.form.valid = true
+      }).catch(error => {
+        state.form.error = error.message
+        state.form.valid = false
+      })   
+      
+    })
   })   
 }
