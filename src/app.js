@@ -3,6 +3,7 @@ import { proxy } from 'valtio/vanilla'
 import initView from './view.js'
 import i18next from 'i18next'
 import resources from './locales/index.js'
+import axios from 'axios'
 
 yup.setLocale({
   mixed: {
@@ -14,45 +15,116 @@ yup.setLocale({
   }
 })
 
+const validateURL = (url, feeds) => {
+  const savedUrls = feeds.map(feed => feed.url)
+  const schema = yup.string().required().url().notOneOf(savedUrls)
+  return schema.validate(url.trim())
+ 
+}
+
+const makeProxyURL = (url) => {
+  const address = new URL('https://allorigins.hexlet.app/get')
+  address.searchParams.set('disableCache', true)
+  address.searchParams.set('url', url)
+  return address.toString()
+}
+
+const parseXML = (xmlString) => {
+  const parser = new DOMParser()
+  const xmlDoc = parser.parseFromString(xmlString, 'text/xml')
+
+  if (xmlDoc.querySelector('parsererror')) {
+    throw new Error('XML parsing error')
+  }
+
+  if (!xmlDoc.querySelector('channel')) {
+    throw new Error('invalid RSS error')
+  }
+  const feed = {}
+  feed.title = xmlDoc.querySelector('channel > title').textContent
+  feed.description = xmlDoc.querySelector('channel > description').textContent
+
+  const posts = Array.from(xmlDoc.querySelectorAll('item')).map(item => {
+    const title = item.querySelector('title')?.textContent ?? ''
+    const description = item.querySelector('description')?.textContent ?? ''
+    const link = item.querySelector('link').textContent
+    return { title, description, link }
+  })
+
+  return { feed, posts }
+}
+
 export default () => {
 
   const state = proxy({
     form: {
-      urls: [],
       error: null,
       status: 'filling',
       valid: null
+    },
+    feeds: [],
+    posts: [],
+    loadingProcess: {
+      status: 'idle',
+      error: null
     }
   })
 
-  const validateURL = (url) => {
-    const schema = yup.string().required().url().notOneOf(state.form.urls)
-    return schema.validate(url.trim())
-   
-  }
 
   const input = document.getElementById('url-input')
+  const submitButton = document.querySelector('button[type="submit"]')
   const feedback = document.querySelector('.feedback')
   const form = document.querySelector('.rss-form')
-  const elements = { input, feedback, form }
+  const posts = document.querySelector('.posts')
+  const feeds = document.querySelector('.feeds')
+  const elements = { input, submitButton, feedback, form, posts, feeds }
 
   const i18nextInstance = i18next.createInstance()
 
-  return i18nextInstance.init({ lng: 'ru', resources }).then(() => {
+  return i18nextInstance.init({ lng: 'ru', resources })
+  .then(() => {
     
     initView(state, elements, i18nextInstance)
 
     form.addEventListener('submit', (e) => {
       e.preventDefault()
       const url = new FormData(e.target).get('url')
+      let validUrl
 
-      validateURL(url).then(validUrl => {
-        state.form.urls.push(validUrl)
+      validateURL(url, state.feeds)
+      .then(checkedUrl => {
+        validUrl = checkedUrl
         state.form.error = null
         state.form.valid = true
-      }).catch(error => {
-        state.form.error = error.message
-        state.form.valid = false
+
+        state.loadingProcess.error = null
+        state.loadingProcess.status = 'loading'
+        return axios.get(makeProxyURL(validUrl))
+      })
+      .then(response => parseXML(response.data.contents))
+      .then(({ feed, posts: rawPosts }) => {
+        const feedId = crypto.randomUUID()
+        state.feeds.unshift({ ...feed, id: feedId, url: validUrl })
+        const preparedPosts = (rawPosts.map(post => {
+          return {...post, id: crypto.randomUUID(), feedId }
+        }))
+        state.posts.unshift(...preparedPosts)
+        state.loadingProcess.status = 'success'
+      })
+      .catch(error => {
+
+        if (error.name === 'ValidationError') {
+          state.form.error = error.message
+          state.form.valid = false
+        }
+        else if (error.isAxiosError) {
+          state.loadingProcess.status = 'failed'
+          state.loadingProcess.error = 'errors.network'
+        } else {
+          state.loadingProcess.status = 'failed'
+          state.loadingProcess.error = 'errors.invalidRss'
+        }
+        
       })   
       
     })
