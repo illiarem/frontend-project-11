@@ -15,21 +15,21 @@ yup.setLocale({
   }
 })
 
-const validateURL = (url, feeds) => {
+function validateURL (url, feeds) {
   const savedUrls = feeds.map(feed => feed.url)
   const schema = yup.string().required().url().notOneOf(savedUrls)
   return schema.validate(url.trim())
  
 }
 
-const makeProxyURL = (url) => {
+function makeProxyURL (url) {
   const address = new URL('https://allorigins.hexlet.app/get')
   address.searchParams.set('disableCache', true)
   address.searchParams.set('url', url)
   return address.toString()
 }
 
-const parseXML = (xmlString) => {
+function parseXML (xmlString) {
   const parser = new DOMParser()
   const xmlDoc = parser.parseFromString(xmlString, 'text/xml')
 
@@ -54,6 +54,29 @@ const parseXML = (xmlString) => {
   return { feed, posts }
 }
 
+function checkUpdates (state) {
+
+  const postLinks = new Set(state.posts.map(({ link }) => link))
+
+  const promises = state.feeds.map(({ id: currentFeedId, url }) => {
+
+    return axios.get(makeProxyURL(url))
+    .then(response => parseXML(response.data.contents))
+    .then(({ posts: rawPosts }) => {
+
+      const preparedPosts = rawPosts.filter(({ link }) => !postLinks.has(link))
+      .map(post => {
+        return {...post, id: crypto.randomUUID(), feedId: currentFeedId }
+      })
+      state.posts.unshift(...preparedPosts)
+    })
+  })
+
+  Promise.allSettled(promises).finally(() => {
+    setTimeout(checkUpdates, 5000, state)
+  })
+}
+
 export default () => {
 
   const state = proxy({
@@ -69,7 +92,6 @@ export default () => {
       error: null
     }
   })
-
 
   const input = document.getElementById('url-input')
   const submitButton = document.querySelector('button[type="submit"]')
@@ -128,5 +150,7 @@ export default () => {
       })   
       
     })
+
+    setTimeout(checkUpdates, 5000, state)
   })   
 }
