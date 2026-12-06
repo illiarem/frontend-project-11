@@ -52,7 +52,7 @@ function renderCard (container, title, items) {
 
 }
 
-function renderFeeds(feeds, feedsContainer, i18nextInst) {
+function renderFeeds (feeds, feedsContainer, i18nextInst) {
   if (feeds.length === 0) return
 
   const listItems = feeds.map(feed => {
@@ -74,7 +74,7 @@ function renderFeeds(feeds, feedsContainer, i18nextInst) {
   renderCard(feedsContainer, i18nextInst.t('headers.feeds'), listItems)
 }
 
-function renderPosts (posts, postsContainer, i18nextInst) {
+function renderPosts (posts, viewedPosts, postsContainer, i18nextInst) {
   if (posts.length === 0) return
 
   const listItems = posts.map(post => {
@@ -82,54 +82,90 @@ function renderPosts (posts, postsContainer, i18nextInst) {
     listItem.classList.add('px-6', 'py-4', 'flex', 'justify-between', 'items-start', 'gap-4')
 
     const link = document.createElement('a')
-    link.classList.add('font-semibold', 'text-blue-600', 'hover:underline')
+
+    if (viewedPosts.includes(post.id)) {
+      link.dataset.seen = 'true'
+      link.classList.add('font-normal')
+    }
+    else {
+      link.dataset.seen = 'false'
+      link.classList.add('font-semibold')
+    }
+
+    link.classList.add('text-blue-600', 'hover:underline')
     link.textContent = post.title
     link.href = post.link
+    link.dataset.id = post.id
     link.setAttribute('target', '_blank')
     link.setAttribute('rel', 'noopener noreferrer')
+
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = i18nextInst.t('buttons.preview')
+    button.dataset.id = post.id
+    button.classList.add('rounded', 'border', 'border-blue-600', 'px-3', 'py-1', 'text-sm', 'text-blue-600', 'hover:bg-blue-600', 'hover:text-white', 'shrink-0')
+
     listItem.append(link)
+    listItem.append(button)
     return listItem
   })
 
   renderCard(postsContainer, i18nextInst.t('headers.posts'), listItems)
 }
 
+function renderModal (posts, elements, openPostId) {
 
+  const { dialog, modalTitle, modalBody, articleLink } = elements
+
+  if (openPostId === null) {
+    if (!dialog.open) return
+    dialog.close()
+  }
+  else {
+    if (!dialog.open) {
+      const postToShow = posts.find(({ id }) => id === openPostId)
+      modalTitle.textContent = postToShow.title
+      modalBody.textContent = postToShow.description
+      articleLink.href = postToShow.link
+      dialog.showModal()
+    }
+  }
+}
 
 export default (state, elements, i18nextInst) => {
 
   subscribe(state, render)
-  const { input, submitButton, feedback } = elements
+  const { input, submitButton, feedback} = elements
 
   function render () {
-    const { form, feeds, posts, loadingProcess } = snapshot(state)
+    const { form, feeds, posts, loadingProcess, viewedPosts, modal } = snapshot(state)
 
     if (!form.valid) {
       handleError(input, feedback, i18nextInst.t(form.error))
-      return
     } else {
       handleSuccess(input, feedback, '')
+      switch (loadingProcess.status) {
+        case 'loading':
+          lockForm(input, submitButton)
+          break
+        case 'failed':
+          unlockForm(input, submitButton)
+          handleError(input, feedback, i18nextInst.t(loadingProcess.error))
+          break
+        case 'success':
+          unlockForm(input, submitButton)
+          handleSuccess(input, feedback, i18nextInst.t('feedback.success'))
+          input.value = ''
+          input.focus()
+          break
+        default:
+          break
+      }
     }
 
-    switch (loadingProcess.status) {
-      case 'loading':
-        lockForm(input, submitButton)
-        break
-      case 'failed':
-        unlockForm(input, submitButton)
-        handleError(input, feedback, i18nextInst.t(loadingProcess.error))
-        break
-      case 'success':
-        unlockForm(input, submitButton)
-        handleSuccess(input, feedback, i18nextInst.t('feedback.success'))
-        input.value = ''
-        input.focus()
-        break
-      default:
-        break
-    }
 
     renderFeeds(feeds, elements.feeds, i18nextInst)
-    renderPosts(posts, elements.posts, i18nextInst)
+    renderPosts(posts, viewedPosts, elements.posts, i18nextInst)
+    renderModal(posts, elements, modal.postId)
   }
 }

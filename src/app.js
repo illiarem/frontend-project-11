@@ -90,6 +90,10 @@ export default () => {
     loadingProcess: {
       status: 'idle',
       error: null
+    }, 
+    viewedPosts: [],
+    modal: {
+      postId: null
     }
   })
 
@@ -99,7 +103,13 @@ export default () => {
   const form = document.querySelector('.rss-form')
   const posts = document.querySelector('.posts')
   const feeds = document.querySelector('.feeds')
-  const elements = { input, submitButton, feedback, form, posts, feeds }
+  const dialog = document.getElementById('modal')
+  const modalTitle = document.querySelector('.modal-title')
+  const modalBody = document.querySelector('.modal-body')
+  const articleLink = document.querySelector('.full-article')
+  const xButton = document.querySelector('.close')
+  const closeButton = document.querySelector('.close-button')
+  const elements = { input, submitButton, feedback, form, posts, feeds, dialog, modalTitle, modalBody, articleLink, xButton, closeButton }
 
   const i18nextInstance = i18next.createInstance()
 
@@ -149,6 +159,29 @@ export default () => {
         
       })   
       
+    })
+
+    posts.addEventListener('click', (e) => {
+      const postId = e.target.dataset.id
+      if (!postId) return
+
+      if (!state.viewedPosts.includes(postId)) {
+        state.viewedPosts.push(postId)
+      }
+
+      if (e.target.tagName === 'BUTTON') {
+        state.modal.postId = postId
+      }
+    })
+
+    Array.of(xButton, closeButton).forEach(button => {
+      button.addEventListener('click', () => {
+        state.modal.postId = null
+      })
+    })
+
+    dialog.addEventListener('close', () => {
+      state.modal.postId = null
     })
 
     setTimeout(checkUpdates, 5000, state)

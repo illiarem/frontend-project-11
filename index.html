@@ -21,7 +21,7 @@
               <input type="text" id="url-input" autofocus required name="url" aria-label="url" class="w-full rounded-md border border-transparent px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500" placeholder="Ссылка RSS" autocomplete="off">
             </div>
 
-            <button type="submit" aria-label="add" class="rounded-md bg-blue-600 px-8 py-3 font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 border border-transparent">
+            <button type="submit" class="rounded-md bg-blue-600 px-8 py-3 font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 border border-transparent" aria-label="add">
               Добавить
             </button>
           </form>
@@ -35,6 +35,25 @@
         </div>
       </section>
     </main>
+    <dialog id="modal" class="m-auto w-full max-w-lg rounded-lg border border-gray-300 bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/50">
+      <div class="flex flex-col">
+        <div class="flex items-center justify-between border-b border-gray-200 p-4">
+          <h3 class="modal-title text-lg font-semibold"></h3>
+          <button type="button" class="close text-gray-400 hover:text-gray-600" aria-label="Close">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body break-words p-4 text-base text-gray-700" data-test="modal-body"></div>
+        <div class="flex justify-end gap-2 border-t border-gray-200 p-4">
+          <a href="#" class="full-article rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" target="_blank" rel="noopener noreferrer">
+            Читать полностью
+          </a>
+          <button type="button" class="close-button rounded bg-gray-500 px-4 py-2 text-white hover:bg-gray-600">
+            Закрыть
+          </button>
+        </div>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -13,6 +13,9 @@ export default {
     headers: {
       feeds: 'Фиды',
       posts: 'Посты'
+    },
+    buttons: {
+      preview: 'Просмотр'
     }
   }
 }
