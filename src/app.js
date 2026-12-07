@@ -4,6 +4,7 @@ import initView from './view.js'
 import i18next from 'i18next'
 import resources from './locales/index.js'
 import axios from 'axios'
+import uniqueId from 'lodash/uniqueId.js'
 
 yup.setLocale({
   mixed: {
@@ -68,7 +69,7 @@ function checkUpdates (state) {
 
       const preparedPosts = rawPosts.filter(({ link }) => !postLinks.has(link))
       .map(post => {
-        return {...post, id: crypto.randomUUID(), feedId: currentFeedId }
+        return {...post, id: uniqueId(), feedId: currentFeedId }
       })
       state.posts.unshift(...preparedPosts)
     })
@@ -137,17 +138,15 @@ export default () => {
       })
       .then(response => parseXML(response.data))
       .then(({ feed, posts: rawPosts }) => {
-        const feedId = crypto.randomUUID()
+        const feedId = uniqueId()
         state.feeds.unshift({ ...feed, id: feedId, url: validUrl })
         const preparedPosts = (rawPosts.map(post => {
-          return {...post, id: crypto.randomUUID(), feedId }
+          return {...post, id: uniqueId(), feedId }
         }))
         state.posts.unshift(...preparedPosts)
         state.loadingProcess.status = 'success'
       })
       .catch(error => {
-
-        console.error('CATCH ERROR:', error.name, error.message, error.stack)
 
         if (error.name === 'ValidationError') {
           state.form.error = error.message
