@@ -29,7 +29,9 @@ function makeProxyURL (url) {
   return address.toString()
 }
 
-function parseXML (xmlString) {
+function parseXML (data) {
+
+  const xmlString = typeof data === 'string' ? JSON.parse(data).contents : data.contents
   const parser = new DOMParser()
   const xmlDoc = parser.parseFromString(xmlString, 'text/xml')
 
@@ -61,7 +63,7 @@ function checkUpdates (state) {
   const promises = state.feeds.map(({ id: currentFeedId, url }) => {
 
     return axios.get(makeProxyURL(url))
-    .then(response => parseXML(response.data.contents))
+    .then(response => parseXML(response.data))
     .then(({ posts: rawPosts }) => {
 
       const preparedPosts = rawPosts.filter(({ link }) => !postLinks.has(link))
@@ -133,7 +135,7 @@ export default () => {
         state.loadingProcess.status = 'loading'
         return axios.get(makeProxyURL(validUrl))
       })
-      .then(response => parseXML(response.data.contents))
+      .then(response => parseXML(response.data))
       .then(({ feed, posts: rawPosts }) => {
         const feedId = crypto.randomUUID()
         state.feeds.unshift({ ...feed, id: feedId, url: validUrl })
