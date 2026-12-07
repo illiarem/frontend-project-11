@@ -147,6 +147,8 @@ export default () => {
       })
       .catch(error => {
 
+        console.error('CATCH ERROR:', error.name, error.message, error.stack)
+
         if (error.name === 'ValidationError') {
           state.form.error = error.message
           state.form.valid = false
