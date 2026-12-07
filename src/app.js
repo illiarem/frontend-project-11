@@ -41,13 +41,13 @@ function parseXML (xmlString) {
     throw new Error('invalid RSS error')
   }
   const feed = {}
-  feed.title = xmlDoc.querySelector('channel > title').textContent
-  feed.description = xmlDoc.querySelector('channel > description').textContent
+  feed.title = xmlDoc.querySelector('channel > title')?.textContent ?? ''
+  feed.description = xmlDoc.querySelector('channel > description')?.textContent ?? ''
 
   const posts = Array.from(xmlDoc.querySelectorAll('item')).map(item => {
     const title = item.querySelector('title')?.textContent ?? ''
     const description = item.querySelector('description')?.textContent ?? ''
-    const link = item.querySelector('link').textContent
+    const link = item.querySelector('link')?.textContent ?? ''
     return { title, description, link }
   })
 
